@@ -32,6 +32,10 @@ pnpm db:migrate && pnpm db:seed               # seed печатает демо-�
 Демо (пароль `barberflow-demo`, только dev): админ `+998900000001`, владелец `…02`, барбер Азиз `…03`.
 Демо-сценарий: `/b/aziz` → «Мужская стрижка» → демо-день (ближайший вторник ≥ 2 дней, `demoDay()`) → 16:00.
 
+Codespaces (бесплатное демо для владельца): конфигурация `../.devcontainer/barberflow/` (не трогать соседний
+`../.devcontainer/devcontainer.json` — это песочница Claude Code), скрипты `scripts/codespace-setup.sh`
+и `scripts/codespace-start.sh` (рабочая сборка, PID-файлы в /tmp, WEB_ORIGIN из адреса Codespace), инструкция `docs/CODESPACES.md`.
+
 ## Проверки перед коммитом
 
 ```bash

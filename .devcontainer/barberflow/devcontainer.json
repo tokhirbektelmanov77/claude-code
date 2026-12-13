@@ -1,0 +1,21 @@
+{
+  // BARBERFLOW demo in GitHub Codespaces (separate from the repository's Claude Code sandbox config above).
+  // Open: https://codespaces.new/<owner>/<repo>?ref=<branch>&devcontainer_path=.devcontainer/barberflow/devcontainer.json
+  "name": "BARBERFLOW (демо)",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/repo/barberflow",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "BARBERFLOW", "onAutoForward": "openBrowser" },
+    "4000": { "label": "API", "onAutoForward": "silent" },
+    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "postCreateCommand": "bash scripts/codespace-setup.sh",
+  "postStartCommand": "bash scripts/codespace-start.sh",
+  "customizations": {
+    "codespaces": { "openFiles": ["barberflow/docs/CODESPACES.md"] }
+  }
+}

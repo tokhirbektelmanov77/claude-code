@@ -11,6 +11,12 @@ MVP SaaS-платформы онлайн-записи к барберам и в 
 Документация: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [API](docs/API.md) ·
 [DEPLOYMENT](docs/DEPLOYMENT.md) · [SECURITY](docs/SECURITY.md) · [ROADMAP](docs/ROADMAP.md) · [DESIGN](docs/DESIGN.md)
 
+## Попробовать бесплатно в браузере
+
+Без установки, через GitHub Codespaces (около 60 бесплатных часов в месяц):
+**https://codespaces.new/tokhirbektelmanov77/claude-code?ref=claude/vigilant-darwin-fv3iy2&devcontainer_path=.devcontainer/barberflow/devcontainer.json**
+Пошагово — [docs/CODESPACES.md](docs/CODESPACES.md).
+
 ## Модель продукта
 
 | Кто | Как входит | Что может |

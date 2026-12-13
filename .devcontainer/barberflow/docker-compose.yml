@@ -1,0 +1,22 @@
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:22-bookworm
+    command: sleep infinity
+    volumes:
+      - ../..:/workspaces/repo:cached
+    # Share the database container's network so PostgreSQL is reachable on localhost:5432.
+    network_mode: service:db
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: barberflow
+      POSTGRES_PASSWORD: barberflow
+      POSTGRES_DB: barberflow
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../../barberflow/scripts/init-test-db.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+
+volumes:
+  pgdata:

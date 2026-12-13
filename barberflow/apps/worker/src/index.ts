@@ -23,7 +23,11 @@ async function main() {
       log(`error: ${(e as Error).message}`);
       await prisma.errorLog.create({ data: { source: 'worker', message: (e as Error).message.slice(0, 2000), stack: (e as Error).stack?.slice(0, 8000) } }).catch(() => undefined);
     }
-    await new Promise<void>((resolve) => { wake = resolve; setTimeout(resolve, intervalMs); });
+    // Clear the timer on shutdown, otherwise it keeps the process alive until the interval ends.
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, intervalMs);
+      wake = () => { clearTimeout(timer); resolve(); };
+    });
   }
   await prisma.$disconnect();
   log('stopped');
