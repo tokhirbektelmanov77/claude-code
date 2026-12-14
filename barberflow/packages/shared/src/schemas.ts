@@ -121,9 +121,25 @@ export const workingHoursSchema = z
     return true;
   }, 'OVERLAPPING_INTERVALS');
 
+export const BREAK_REASONS = ['NAMAZ', 'LUNCH', 'PERSONAL', 'OTHER'] as const;
+export const breakReasonSchema = z.enum(BREAK_REASONS);
+
+/** Recurring break inside working hours (namaz, lunch…) on the given ISO weekdays. */
+export const scheduleBreakSchema = z
+  .object({
+    weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7)
+      .refine((d) => new Set(d).size === d.length, 'DUPLICATE_WEEKDAYS'),
+    startMin: minuteOfDay,
+    endMin: minuteOfDay,
+    reason: breakReasonSchema,
+    note: optionalText(200),
+  })
+  .refine((v) => v.endMin > v.startMin, 'END_BEFORE_START');
+
 export const scheduleExceptionSchema = z
   .object({
     type: z.enum(['DAY_OFF', 'VACATION', 'BLOCK']),
+    reason: breakReasonSchema.optional(),
     startsAt: z.iso.datetime({ offset: true }),
     endsAt: z.iso.datetime({ offset: true }),
     note: optionalText(200),
@@ -207,4 +223,6 @@ export type ServiceInput = z.infer<typeof serviceSchema>;
 export type BarberInput = z.infer<typeof barberSchema>;
 export type WorkingHoursInput = z.infer<typeof workingHoursSchema>;
 export type ScheduleExceptionInput = z.infer<typeof scheduleExceptionSchema>;
+export type ScheduleBreakInput = z.infer<typeof scheduleBreakSchema>;
+export type BreakReason = (typeof BREAK_REASONS)[number];
 export type UpdateBusinessInput = z.infer<typeof updateBusinessSchema>;

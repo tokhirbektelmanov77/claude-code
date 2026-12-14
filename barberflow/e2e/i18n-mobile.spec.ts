@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 
 test('language switch RU → UZ persists across reloads', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Твой барбер.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Запись к тебе.');
   await page.getByTestId('lang-uz').click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sizning barberingiz.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sizga yozilish.');
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sizning barberingiz.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sizga yozilish.');
   await expect(page.locator('html')).toHaveAttribute('lang', 'uz-Latn');
   await page.goto('/s/barberflow-demo');
   await expect(page.getByText('Erkaklar soch turmagi')).toBeVisible();
@@ -25,15 +25,15 @@ test('mobile layout: no horizontal scroll on key screens (375px)', async ({ page
   }
 });
 
-test('Espresso dark theme is the default; light variant is opt-in and remembered', async ({ page }) => {
+test('light «Мастерская» theme is the default; dark variant is opt-in and remembered', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe('rgb(26, 18, 14)'); // #1A120E
-  await page.getByTestId('theme-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(bg).toBe('rgb(243, 243, 240)'); // #F3F3F0
   await page.getByTestId('theme-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByTestId('theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });

@@ -18,7 +18,8 @@ PostgreSQL 16, Prisma 6. Схема: [`packages/db/prisma/schema.prisma`](../pac
 | `BarberService` | Кто что выполняет | PK (`barber_id`,`service_id`), необязательные override цены/длительности |
 | `Customer` | Клиент **внутри бизнеса** (гость) | unique (`business_id`,`phone`): повторная запись с тем же номером попадает в ту же карточку; `consent_at`, `anonymized_at` |
 | `WorkingHours` | Недельный шаблон | `weekday` 1–7, `start_min`/`end_min` (минуты от полуночи); несколько строк в день = перерывы |
-| `ScheduleException` | Выходной / отпуск / блокировка | `type`, `starts_at`/`ends_at` (UTC) |
+| `ScheduleException` | Разовое закрытие: выходной / отпуск / блокировка | `type`, `starts_at`/`ends_at` (UTC), `reason?` (`NAMAZ`/`LUNCH`/`PERSONAL`/`OTHER`) |
+| `ScheduleBreak` (`schedule_breaks`) | Повторяющийся перерыв (намаз, обед) | `barber_id`, `weekdays int[]` (1–7), `start_min`/`end_min`, `reason`, `note?`; вырезается из рабочих часов при расчёте слотов (`applyBreaks`) |
 | `Appointment` | Запись | `starts_at`, `ends_at`, `blocked_until` (= конец + техперерыв), `status`, `source` (`ONLINE`/`MANUAL`), **снимок** `price_uzs`/`duration_min`/`service_name`, `idempotency_key` unique, `manage_token_hash` unique (секретная ссылка клиента) |
 | `AppointmentEvent` | Журнал записи | `type` (`CREATED`, `RESCHEDULED`, `CANCELLED`, `COMPLETED`, `NO_SHOW`), `actor_user_id`, `data` |
 | `SubscriptionPlan` | Тариф | `code`, `pricing` (`FLAT`/`PER_SEAT`), `price_uzs`, `min_seats`, `max_seats`, `trial_days` |
@@ -52,6 +53,7 @@ Row Level Security в PostgreSQL не включён — см. ROADMAP.
 | Миграция | Что |
 | --- | --- |
 | `…_init` | Исходная схема, exclusion constraint, CHECK-и |
+| `20261214090000_schedule_breaks` | Перерывы барбера: enum `BreakReason`, таблица `schedule_breaks` (CHECK: 0 ≤ start < end ≤ 1440, 1–7 дней недели в диапазоне 1..7), поле `schedule_exceptions.reason` |
 | `20261115140000_guest_booking_password_auth` | Без Telegram/SMS: удалены `otp_codes`, `telegram_link_tokens`, `notification_jobs` и Telegram-поля пользователей; добавлены пароли сотрудников, `appointments.manage_token_hash`, `invitations.token_hash`. Неподтверждённые приглашения по телефону удаляются, записи с источником `TELEGRAM` переводятся в `ONLINE` |
 
 ## Миграции и seed

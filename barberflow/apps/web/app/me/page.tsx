@@ -75,7 +75,7 @@ export default function MyBookingsPage() {
       <main className="mx-auto max-w-xl px-4 pb-16">
         <div className="bf-enter flex flex-col gap-5 pt-6">
           <div>
-            <h1 className="text-[28px] font-extrabold tracking-[-0.03em]">{t('me.title')}</h1>
+            <h1 className="bf-display text-[40px]">{t('me.title')}</h1>
             <p className="mt-1.5 flex items-start gap-2 text-[13.5px] text-fg-muted"><Smartphone className="mt-0.5 size-4 shrink-0 text-accent" />{t('me.deviceHint')}</p>
           </div>
           <Segmented value={tab} onChange={setTab} options={[{ value: 'upcoming', label: `${t('me.upcoming')}${upcoming.length ? ` · ${upcoming.length}` : ''}` }, { value: 'past', label: t('me.past') }]} className="w-full" />

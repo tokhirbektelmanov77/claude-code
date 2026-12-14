@@ -9,21 +9,21 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-fg hover:bg-primary/88 shadow-[0_1px_0_rgb(255_255_255/0.12)_inset]',
-        accent: 'bg-accent text-accent-fg hover:bg-accent/90 shadow-sm',
+        primary: 'bg-primary text-primary-fg hover:bg-primary/85',
+        accent: 'bg-accent text-accent-fg hover:bg-accent/90',
         secondary: 'bg-surface-3/70 text-fg hover:bg-surface-3',
-        outline: 'border border-border-strong/80 bg-transparent text-fg hover:bg-surface-2',
+        outline: 'border-2 border-border-strong bg-surface text-fg hover:bg-surface-3',
         ghost: 'text-fg hover:bg-surface-2',
         danger: 'bg-danger text-primary-fg hover:bg-danger/90',
         'danger-ghost': 'text-danger hover:bg-danger/10',
         link: 'text-fg underline-offset-4 hover:underline px-0 h-auto',
       },
       size: {
-        sm: 'h-9 px-3 text-sm rounded-[10px]',
+        sm: 'h-9 px-3 text-sm rounded-md',
         md: 'h-11 px-4 text-[15px] rounded-xl',
         lg: 'h-13 px-6 text-[16px] rounded-2xl',
         icon: 'size-10 rounded-xl',
-        'icon-sm': 'size-8 rounded-lg',
+        'icon-sm': 'size-8 rounded-md',
       },
       block: { true: 'w-full' },
     },

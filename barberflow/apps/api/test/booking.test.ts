@@ -210,3 +210,59 @@ describe('guest booking engine (integration, real Postgres)', () => {
     expect(r.body.code).toBe('CANCEL_TOO_LATE');
   });
 });
+
+describe('recurring breaks: namaz, lunch (integration)', () => {
+  it('cuts namaz out of the slots, warns about bookings inside it and can be removed', async () => {
+    const owner = await login(app);
+    const g = await makeBusiness(owner.me.id);
+    const base = `/businesses/${g.businessId}/barbers/${g.barberId}`;
+    const slots = async () => localTimes((await http().get(`/public/barbers/${g.barberId}/slots`).query({ serviceId: g.haircutId, date: day }).expect(200)).body.slots);
+    // A client is already booked at 12:30 on Tuesday.
+    await http().post('/public/bookings').send(guestBody({ barberId: g.barberId, serviceId: g.haircutId }, at(day, 12, 30))).expect(201);
+
+    // Invalid input is refused.
+    await owner.agent.post(`${base}/breaks`).send({ weekdays: [2], startMin: 760, endMin: 740, reason: 'NAMAZ' }).expect(400);
+    await owner.agent.post(`${base}/breaks`).send({ weekdays: [8], startMin: 740, endMin: 760, reason: 'NAMAZ' }).expect(400);
+
+    const created = await owner.agent.post(`${base}/breaks`).send({ weekdays: [1, 2, 3, 4, 5, 6, 7], startMin: 740, endMin: 760, reason: 'NAMAZ' }).expect(201);
+    expect(created.body.reason).toBe('NAMAZ');
+    expect(created.body.affectedAppointments).toBe(1); // 12:30 lies inside 12:20–12:40; not cancelled
+    expect(await prisma.appointment.count({ where: { status: 'CONFIRMED' } })).toBe(1);
+
+    const times = await slots();
+    expect(times).toContain('11:30');
+    expect(times).not.toContain('11:45');
+    expect(times).toContain('13:15'); // after the 12:30 client (ends 13:15)
+    await http().post('/public/bookings').send(guestBody({ barberId: g.barberId, serviceId: g.haircutId }, at(day, 11, 45))).expect(422); // runs into namaz
+
+    const cal = await owner.agent.get(`/businesses/${g.businessId}/calendar`).query({ from: at(day, 0), to: at(day, 23) }).expect(200);
+    const mine = cal.body.barbers.find((b: { id: string }) => b.id === g.barberId);
+    expect(mine.breaks).toEqual([expect.objectContaining({ reason: 'NAMAZ', startMin: 740, endMin: 760 })]);
+
+    // Moving the break updates the slots.
+    await owner.agent.put(`${base}/breaks/${created.body.id}`).send({ weekdays: [2], startMin: 600, endMin: 660, reason: 'LUNCH' }).expect(200);
+    const moved = await slots();
+    expect(moved).not.toContain('10:00');
+    expect(moved).toContain('11:00');
+    expect(moved).toContain('11:45');
+
+    // Another business can't touch it.
+    const stranger = await login(app);
+    const other = await makeBusiness(stranger.me.id);
+    await stranger.agent.delete(`/businesses/${other.businessId}/barbers/${g.barberId}/breaks/${created.body.id}`).expect(404);
+    await stranger.agent.delete(`${base}/breaks/${created.body.id}`).expect(403);
+
+    await owner.agent.delete(`${base}/breaks/${created.body.id}`).expect(200);
+    expect(await slots()).toContain('10:00');
+  });
+
+  it('a one-off block keeps its reason (e.g. namaz today only)', async () => {
+    const owner = await login(app);
+    const g = await makeBusiness(owner.me.id);
+    const res = await owner.agent.post(`/businesses/${g.businessId}/barbers/${g.barberId}/exceptions`)
+      .send({ type: 'BLOCK', reason: 'PERSONAL', startsAt: at(day, 15), endsAt: at(day, 16) }).expect(201);
+    expect(res.body.reason).toBe('PERSONAL');
+    const cal = await owner.agent.get(`/businesses/${g.businessId}/calendar`).query({ from: at(day, 0), to: at(day, 23) }).expect(200);
+    expect(cal.body.exceptions[0].reason).toBe('PERSONAL');
+  });
+});

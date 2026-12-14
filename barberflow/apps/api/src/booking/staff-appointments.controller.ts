@@ -50,7 +50,7 @@ export class StaffAppointmentsController {
     const barbers = await this.prisma.barber.findMany({
       where: { businessId, ...(barberFilter ? { id: barberFilter } : { isActive: true }) },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-      include: { workingHours: true },
+      include: { workingHours: true, scheduleBreaks: true },
     });
     const ids = barbers.map((b) => b.id);
     const [appointments, exceptions] = await Promise.all([
@@ -65,9 +65,10 @@ export class StaffAppointmentsController {
       barbers: barbers.map((b) => ({
         id: b.id, name: b.name, photoUrl: b.photoUrl, slug: b.slug,
         workingHours: b.workingHours.map((w) => ({ weekday: w.weekday, startMin: w.startMin, endMin: w.endMin })),
+        breaks: b.scheduleBreaks.map((br) => ({ id: br.id, weekdays: br.weekdays, startMin: br.startMin, endMin: br.endMin, reason: br.reason, note: br.note })),
       })),
       appointments: appointments.map((a) => toAppointmentDto(a)),
-      exceptions: exceptions.map((e) => ({ id: e.id, barberId: e.barberId, type: e.type, startsAt: e.startsAt.toISOString(), endsAt: e.endsAt.toISOString(), note: e.note })),
+      exceptions: exceptions.map((e) => ({ id: e.id, barberId: e.barberId, type: e.type, reason: e.reason, startsAt: e.startsAt.toISOString(), endsAt: e.endsAt.toISOString(), note: e.note })),
     };
   }
 

@@ -30,7 +30,7 @@ export function Segmented<T extends string>({
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'flex-1 rounded-[9px] font-semibold transition-all duration-150',
+            'flex-1 rounded-md font-semibold transition-all duration-150',
             size === 'sm' ? 'px-2.5 py-1 text-[13px]' : 'px-3.5 py-1.5 text-[14px]',
             o.value === value ? 'bg-primary text-primary-fg shadow-sm' : 'text-fg-muted hover:text-fg',
           )}
@@ -44,8 +44,8 @@ export function Segmented<T extends string>({
 
 export function Avatar({ name, src, size = 44, className }: { name: string; src?: string | null; size?: number; className?: string }) {
   const initials = name.split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
-  // Deterministic tone from the leather palette per name (no random colours).
-  const tones = [['#6B4A2E', '#F4EBDF'], ['#A88462', '#1A120E'], ['#D5C4AE', '#1A120E'], ['#4A4A46', '#F4EBDF'], ['#4D3222', '#D5C4AE']];
+  // Deterministic neutral tone per name (ink / greys only, red stays reserved for "now").
+  const tones = [['#111111', '#F3F3F0'], ['#3A3A38', '#F3F3F0'], ['#D9D9D4', '#111111'], ['#6B6B66', '#FFFFFF'], ['#EAEAE5', '#111111']];
   const [bgTone, fgTone] = tones[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) % tones.length];
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -61,14 +61,14 @@ export function Avatar({ name, src, size = 44, className }: { name: string; src?
   );
 }
 
-/** BARBERFLOW wordmark ("BARBERFLOW." with an accent full stop), as in the approved Espresso design. */
+/** BARBERFLOW wordmark: condensed sign-board letters with a red full stop. */
 export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn('inline-flex items-baseline font-extrabold tracking-[-0.03em] text-fg', className)} aria-label="BARBERFLOW">
+    <span className={cn('inline-flex items-baseline font-display font-bold uppercase tracking-[0.04em] text-fg', className)} aria-label="BARBERFLOW">
       {compact ? (
-        <span className="grid size-8 place-items-center rounded-[10px] bg-primary text-[15px] text-primary-fg">B<span className="text-accent-fg/60">.</span></span>
+        <span className="grid size-8 place-items-center rounded-md bg-primary text-[17px] text-primary-fg">B<span className="text-accent">.</span></span>
       ) : (
-        <span className="text-[17px] leading-none">BARBERFLOW<span className="text-accent">.</span></span>
+        <span className="text-[20px] leading-none">BARBERFLOW<span className="text-accent">.</span></span>
       )}
     </span>
   );
@@ -76,9 +76,9 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
 
 export function Stat({ label, value, hint, className }: { label: React.ReactNode; value: React.ReactNode; hint?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-2xl border border-border bg-surface p-4', className)}>
+    <div className={cn('rounded-md border-2 border-border-strong bg-surface p-4', className)}>
       <p className="text-[13px] text-fg-muted">{label}</p>
-      <p className="mt-1.5 text-[28px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">{value}</p>
+      <p className="mt-1.5 font-display text-[28px] font-semibold leading-none tabular-nums">{value}</p>
       {hint && <p className="mt-2 text-[12px] leading-snug text-fg-subtle">{hint}</p>}
     </div>
   );

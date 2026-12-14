@@ -29,7 +29,7 @@ export function SlotGrid({
     <div className="flex flex-col gap-4">
       {groups.map((g) => (
         <div key={g.key}>
-          <p className="mb-2 text-[13px] font-medium text-fg-subtle">{g.label}</p>
+          <p className="bf-eyebrow mb-2 text-[13px]">{g.label}</p>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
             {g.items.map((s) => {
               const selected = value === s.start;
@@ -42,8 +42,8 @@ export function SlotGrid({
                   aria-pressed={selected}
                   data-testid={`slot-${label}`}
                   className={cn(
-                    'h-11 rounded-xl border text-[15px] font-medium tabular-nums transition-all duration-150 active:scale-95',
-                    selected ? 'border-primary bg-primary text-primary-fg shadow-sm' : 'border-border bg-surface hover:border-border-strong hover:bg-surface-2',
+                    'bf-num h-12 rounded border-2 border-border-strong text-[16px] font-bold transition-colors duration-150 active:scale-95',
+                    selected ? 'bg-primary text-primary-fg' : 'bg-surface hover:bg-surface-3',
                   )}
                 >
                   {label}

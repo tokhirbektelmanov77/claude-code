@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AvailabilityContext,
+  applyBreaks,
   checkSlot,
   computeDaySlots,
   localTimeToUtc,
@@ -137,5 +138,43 @@ describe('demoDay', () => {
     expect(demoDay(new Date('2026-11-16T06:00:00Z'))).toBe('2026-11-24'); // Mon → next Tue (2+ days)
     expect(demoDay(new Date('2026-11-19T06:00:00Z'))).toBe('2026-11-24'); // Thu → Tue
     expect(demoDay(new Date('2026-11-29T20:00:00Z'))).toBe('2026-12-08'); // Mon 01:00 Tashkent → Tue 8 Dec
+  });
+});
+
+describe('applyBreaks (namaz, lunch)', () => {
+  it('splits a working interval around a break on its weekdays only', () => {
+    const hours = [
+      { weekday: 2, startMin: 600, endMin: 1200 },
+      { weekday: 3, startMin: 600, endMin: 1200 },
+    ];
+    const out = applyBreaks(hours, [{ weekdays: [2], startMin: 740, endMin: 760 }]);
+    expect(out).toEqual([
+      { weekday: 2, startMin: 600, endMin: 740 },
+      { weekday: 2, startMin: 760, endMin: 1200 },
+      { weekday: 3, startMin: 600, endMin: 1200 },
+    ]);
+  });
+
+  it('handles breaks at the edges, outside hours and covering a whole interval', () => {
+    const hours = [{ weekday: 2, startMin: 600, endMin: 1200 }, { weekday: 2, startMin: 1260, endMin: 1320 }];
+    expect(applyBreaks(hours, [
+      { weekdays: [2], startMin: 540, endMin: 630 },   // overlaps the start
+      { weekdays: [2], startMin: 1170, endMin: 1200 }, // touches the end
+      { weekdays: [2], startMin: 1250, endMin: 1330 }, // swallows the evening interval
+      { weekdays: [2], startMin: 300, endMin: 400 },   // before work: no effect
+    ])).toEqual([{ weekday: 2, startMin: 630, endMin: 1170 }]);
+  });
+
+  it('no slot overlaps a namaz break and the first slot after it starts at its end', () => {
+    // Namaz 12:20–12:40 on Tuesday, 45 min haircut on a 15 min grid.
+    const workingHours = applyBreaks(ctx().workingHours, [{ weekdays: [2], startMin: 740, endMin: 760 }]);
+    const local = startsAsLocal(computeDaySlots(DAY, haircut, ctx({ workingHours })));
+    expect(local).toContain('11:30');   // 11:30–12:15 ends before namaz
+    expect(local).not.toContain('11:45'); // would run into 12:20
+    expect(local).not.toContain('12:00');
+    expect(local).toContain('12:40');   // right after namaz
+    expect(local).toContain('12:45');   // then back on the round 15-minute grid
+    expect(local).not.toContain('12:55');
+    expect(checkSlot(hm(12, 0), haircut, ctx({ workingHours }))).toBe('OUTSIDE_WORKING_HOURS');
   });
 });

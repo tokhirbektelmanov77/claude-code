@@ -55,6 +55,14 @@ enum ScheduleExceptionType {
   BLOCK
 }
 
+// Why the barber is not cutting: shown as a label in the cabinet (never to clients).
+enum BreakReason {
+  NAMAZ
+  LUNCH
+  PERSONAL
+  OTHER
+}
+
 enum SubscriptionStatus {
   TRIALING
   ACTIVE
@@ -250,6 +258,7 @@ model Barber {
   services           BarberService[]
   workingHours       WorkingHours[]
   scheduleExceptions ScheduleException[]
+  scheduleBreaks     ScheduleBreak[]
   appointments       Appointment[]
 
   @@index([businessId])
@@ -336,6 +345,7 @@ model ScheduleException {
   id        String                @id @default(uuid()) @db.Uuid
   barberId  String                @map("barber_id") @db.Uuid
   type      ScheduleExceptionType
+  reason    BreakReason?
   startsAt  DateTime              @map("starts_at") @db.Timestamptz(3)
   endsAt    DateTime              @map("ends_at") @db.Timestamptz(3)
   note      String?
@@ -346,6 +356,25 @@ model ScheduleException {
 
   @@index([barberId, startsAt])
   @@map("schedule_exceptions")
+}
+
+// Recurring break inside working hours (namaz, lunch…). Repeats every week on the given ISO weekdays;
+// availability subtracts it from the working intervals of those days.
+model ScheduleBreak {
+  id        String      @id @default(uuid()) @db.Uuid
+  barberId  String      @map("barber_id") @db.Uuid
+  // ISO weekdays 1 = Monday … 7 = Sunday, in the business timezone.
+  weekdays  Int[]
+  startMin  Int         @map("start_min")
+  endMin    Int         @map("end_min")
+  reason    BreakReason
+  note      String?
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  barber Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@index([barberId])
+  @@map("schedule_breaks")
 }
 
 model Appointment {

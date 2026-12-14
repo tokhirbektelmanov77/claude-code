@@ -7,6 +7,7 @@ import { Button, Segmented, Select, Skeleton, cn } from '@barberflow/ui';
 import type { AppointmentDto } from '@barberflow/shared';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { TEAM_MODE } from '@/lib/mode';
 import { minutesInDay, todayIso, useFormat } from '@/lib/format';
 import { useBarbers, useWorkspace } from '@/lib/workspace';
 import { dayRange } from '@/lib/calendar';
@@ -78,7 +79,7 @@ export default function CalendarPage() {
   return (
     <div className="bf-enter flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-extrabold tracking-[-0.03em]">{t('cabinet.calendar')}</h1>
+        <h1 className="bf-display text-[40px]">{t(TEAM_MODE ? 'cabinet.calendar' : 'cabinet.week')}</h1>
         <Button onClick={() => setManual({ date, barberId: barberFilter !== 'all' ? barberFilter : ws.barberId })}><Plus />{t('today.newAppointment')}</Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -188,12 +189,17 @@ function DayColumn({
       {Array.from({ length: (maxEnd - minStart) / 60 }, (_, i) => (
         <div key={i} className="pointer-events-none absolute inset-x-0 border-t border-border/60" style={{ top: i * 60 * PX }} />
       ))}
+      {(column.barber.breaks ?? []).filter((b) => b.weekdays.includes(dt.weekday)).map((b) => (
+        <div key={b.id} className="bf-hatch pointer-events-none absolute inset-x-1 rounded border border-border px-2 py-0.5 font-display text-[12px] uppercase tracking-[0.04em] text-fg-muted" style={{ top: y(Math.max(minStart, b.startMin)), height: Math.max(16, (Math.min(maxEnd, b.endMin) - Math.max(minStart, b.startMin)) * PX) }} data-testid="calendar-break">
+          {t(`breaks.reason_${b.reason}`)}
+        </div>
+      ))}
       {exceptions.map((e) => {
         const s = clampMin(e.startsAt);
         const en = clampMin(e.endsAt);
         return (
           <div key={e.id} className="pointer-events-none absolute inset-x-1 rounded-lg border border-st-block/50 bg-st-block/18 px-2 py-1 text-[11.5px] font-semibold text-st-block" style={{ top: y(s), height: Math.max(18, (en - s) * PX) }}>
-            {t(`schedule.type_${e.type}`)}{e.note ? ` · ${e.note}` : ''}
+            {e.reason ? t(`breaks.reason_${e.reason}`) : t(`schedule.type_${e.type}`)}{e.note ? ` · ${e.note}` : ''}
           </div>
         );
       })}

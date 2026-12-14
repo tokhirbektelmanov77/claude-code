@@ -12,18 +12,20 @@ import { useLogout, useMe } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { useFormat } from '@/lib/format';
 import { WorkspaceProvider, useWorkspace } from '@/lib/workspace';
+import { TEAM_MODE } from '@/lib/mode';
 
-interface NavItem { href: string; key: TranslationKey; icon: React.ComponentType<{ className?: string }>; managerOnly?: boolean; barberOnly?: boolean }
+interface NavItem { href: string; key: TranslationKey; icon: React.ComponentType<{ className?: string }>; managerOnly?: boolean; teamOnly?: boolean }
 
+// Solo (one barber) is the product today; team-only sections stay in code behind TEAM_MODE.
 const NAV: NavItem[] = [
-  { href: '/app/dashboard', key: 'cabinet.dashboard', icon: LayoutDashboard, managerOnly: true },
+  { href: '/app/dashboard', key: 'cabinet.dashboard', icon: LayoutDashboard, managerOnly: true, teamOnly: true },
   { href: '/app/today', key: 'cabinet.today', icon: Sun },
-  { href: '/app/calendar', key: 'cabinet.calendar', icon: CalendarDays },
-  { href: '/app/schedule', key: 'cabinet.schedule', icon: Clock4 },
+  { href: '/app/calendar', key: TEAM_MODE ? 'cabinet.calendar' : 'cabinet.week', icon: CalendarDays },
   { href: '/app/clients', key: 'cabinet.clients', icon: UsersRound },
-  { href: '/app/staff', key: 'cabinet.staff', icon: Users, managerOnly: true },
-  { href: '/app/services', key: 'cabinet.services', icon: Scissors, managerOnly: true },
-  { href: '/app/branches', key: 'cabinet.branches', icon: Building2, managerOnly: true },
+  { href: '/app/services', key: TEAM_MODE ? 'cabinet.services' : 'cabinet.price', icon: Scissors, managerOnly: true },
+  { href: '/app/schedule', key: 'cabinet.schedule', icon: Clock4 },
+  { href: '/app/staff', key: 'cabinet.staff', icon: Users, managerOnly: true, teamOnly: true },
+  { href: '/app/branches', key: 'cabinet.branches', icon: Building2, managerOnly: true, teamOnly: true },
   { href: '/app/link', key: 'cabinet.link', icon: Link2 },
   { href: '/app/settings', key: 'cabinet.settings', icon: Settings, managerOnly: true },
   { href: '/app/subscription', key: 'cabinet.subscription', icon: CreditCard, managerOnly: true },
@@ -57,10 +59,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   const ws = useWorkspace();
   const logout = useLogout();
   const [more, setMore] = React.useState(false);
-  const items = NAV.filter((n) => (!n.managerOnly || ws.isManager));
-  const primary = ws.isManager
+  const items = NAV.filter((n) => (!n.managerOnly || ws.isManager) && (!n.teamOnly || TEAM_MODE));
+  const primary = TEAM_MODE && ws.isManager
     ? ['/app/dashboard', '/app/today', '/app/calendar', '/app/clients']
-    : ['/app/today', '/app/calendar', '/app/schedule', '/app/clients'];
+    : ws.isManager
+      ? ['/app/today', '/app/calendar', '/app/clients', '/app/services']
+      : ['/app/today', '/app/calendar', '/app/schedule', '/app/clients'];
   const tabItems = primary.map((h) => items.find((i) => i.href === h)!).filter(Boolean);
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
@@ -73,15 +77,17 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-surface-2 px-3 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r-2 border-border-strong bg-surface lg:flex">
+        <div className="bf-pole" aria-hidden />
+        <div className="flex min-h-0 flex-1 flex-col px-3 py-5">
         <Link href="/" className="mb-5 px-2"><Logo /></Link>
         <div className="mb-4 px-1">
           {switcher || <p className="truncate px-1 text-[14px] font-semibold">{ws.business?.name ?? '…'}</p>}
-          <p className="mt-0.5 px-1 text-[12px] text-fg-subtle">{t(`role.${ws.role}`)}</p>
+          {TEAM_MODE && <p className="mt-0.5 px-1 text-[12px] text-fg-subtle">{t(`role.${ws.role}`)}</p>}
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
           {items.map(({ href, key, icon: Icon }) => (
-            <Link key={href} href={href} className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] transition-colors', isActive(href) ? 'bg-selected font-semibold text-fg shadow-[inset_3px_0_0_var(--accent)]' : 'text-fg-muted hover:bg-surface-3/50 hover:text-fg')}>
+            <Link key={href} href={href} className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] transition-colors', isActive(href) ? 'bg-selected font-semibold text-fg shadow-[inset_3px_0_0_var(--accent)]' : 'text-fg-muted hover:bg-surface-3/60 hover:text-fg')}>
               <Icon className="size-[18px]" />{t(key)}
             </Link>
           ))}
@@ -91,11 +97,13 @@ function Shell({ children }: { children: React.ReactNode }) {
           <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={logout} aria-label={t('common.logout')} className="ml-auto"><LogOut /></Button>
         </div>
+        </div>
       </aside>
 
       <div className="min-w-0">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/70 bg-bg/85 px-4 backdrop-blur-md lg:hidden">
+        <div className="bf-pole lg:hidden" aria-hidden />
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/95 px-4 backdrop-blur-md lg:hidden">
           <Link href="/" aria-label="BARBERFLOW"><Logo compact /></Link>
           <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{ws.business?.name ?? ''}</p>
           <LanguageSwitch />
@@ -107,14 +115,14 @@ function Shell({ children }: { children: React.ReactNode }) {
         </main>
 
         {/* Mobile tab bar */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-2/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden" aria-label={t('nav.menu')}>
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-border-strong bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label={t('nav.menu')}>
           <div className="mx-auto grid max-w-md grid-cols-5">
             {tabItems.map(({ href, key, icon: Icon }) => (
-              <Link key={href} href={href} className={cn('flex flex-col items-center gap-1 py-2 text-[11px] font-medium', isActive(href) ? 'text-primary' : 'text-fg-subtle')}>
+              <Link key={href} href={href} aria-current={isActive(href) ? 'page' : undefined} className={cn('flex min-h-14 flex-col items-center justify-center gap-1 border-t-[3px] pb-1.5 pt-1 font-display text-[12px] uppercase tracking-[0.06em]', isActive(href) ? 'border-accent font-semibold text-fg' : 'border-transparent text-fg-muted')}>
                 <Icon className="size-[22px]" /><span className="max-w-full truncate px-1">{t(key)}</span>
               </Link>
             ))}
-            <button type="button" onClick={() => setMore(true)} className="flex flex-col items-center gap-1 py-2 text-[11px] font-medium text-fg-subtle">
+            <button type="button" onClick={() => setMore(true)} className="flex min-h-14 flex-col items-center justify-center gap-1 border-t-[3px] border-transparent pb-1.5 pt-1 font-display text-[12px] uppercase tracking-[0.06em] text-fg-muted">
               <MoreHorizontal className="size-[22px]" />{t('nav.more')}
             </button>
           </div>
@@ -124,7 +132,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             {switcher}
             <div className="grid grid-cols-3 gap-2">
               {items.filter((i) => !primary.includes(i.href)).map(({ href, key, icon: Icon }) => (
-                <Link key={href} href={href} onClick={() => setMore(false)} className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface-2 px-2 py-4 text-center text-[13px] font-semibold">
+                <Link key={href} href={href} onClick={() => setMore(false)} className="flex flex-col items-center gap-2 rounded-md border-2 border-border-strong bg-surface px-2 py-4 text-center font-display text-[14px] uppercase tracking-[0.04em]">
                   <Icon className="size-5" />{t(key)}
                 </Link>
               ))}

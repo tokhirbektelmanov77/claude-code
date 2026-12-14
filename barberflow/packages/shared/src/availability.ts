@@ -45,6 +45,34 @@ export interface AvailabilityContext extends BookingRules {
   now: Date;
 }
 
+/** Recurring break (namaz, lunch…) on some ISO weekdays, in minutes from local midnight. */
+export interface RecurringBreak {
+  weekdays: number[];
+  startMin: number;
+  endMin: number;
+}
+
+/**
+ * Removes recurring breaks from the weekly working intervals, splitting an interval around each break.
+ * Slots after a break are then generated from the break's end, so the first client right after
+ * namaz starts exactly when the barber is back.
+ */
+export function applyBreaks(hours: WorkingInterval[], breaks: RecurringBreak[]): WorkingInterval[] {
+  let out = hours.filter((w) => w.endMin > w.startMin);
+  for (const br of breaks) {
+    if (br.endMin <= br.startMin) continue;
+    const days = new Set(br.weekdays);
+    out = out.flatMap((w) => {
+      if (!days.has(w.weekday) || br.endMin <= w.startMin || w.endMin <= br.startMin) return [w];
+      const parts: WorkingInterval[] = [];
+      if (w.startMin < br.startMin) parts.push({ weekday: w.weekday, startMin: w.startMin, endMin: br.startMin });
+      if (br.endMin < w.endMin) parts.push({ weekday: w.weekday, startMin: br.endMin, endMin: w.endMin });
+      return parts;
+    });
+  }
+  return out.sort((a, b) => a.weekday - b.weekday || a.startMin - b.startMin);
+}
+
 export type SlotRejection =
   | 'IN_PAST'
   | 'TOO_SOON'
@@ -160,7 +188,9 @@ export function computeDaySlots(
   const seen = new Set<number>();
   const slots: Slot[] = [];
   for (const w of intervals) {
-    for (let t = w.startMin; t + request.durationMin <= w.endMin; t += step) {
+    // Candidates: the interval start (e.g. right after namaz at 12:40), then the regular grid
+    // counted from midnight (12:45, 13:00…), so clients see round times after an odd break.
+    for (let t = w.startMin; t + request.durationMin <= w.endMin; t = t % step === 0 ? t + step : Math.ceil(t / step) * step) {
       const start = localTimeToUtc(date, t, ctx.timezone);
       if (seen.has(start.getTime())) continue;
       if (checkSlot(start, request, ctx, options) === null) {

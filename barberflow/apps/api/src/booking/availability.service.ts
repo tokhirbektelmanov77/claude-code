@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@barberflow/db';
 import {
+  applyBreaks,
   AvailabilityContext,
   CheckOptions,
   computeDaySlots,
@@ -58,8 +59,9 @@ export class AvailabilityService {
     db: Db = this.prisma,
   ): Promise<AvailabilityContext> {
     const barber = await this.getBarberWithBusiness(barberId, db);
-    const [hours, exceptions, appointments] = await Promise.all([
+    const [hours, breaks, exceptions, appointments] = await Promise.all([
       db.workingHours.findMany({ where: { barberId } }),
+      db.scheduleBreak.findMany({ where: { barberId } }),
       db.scheduleException.findMany({
         where: { barberId, startsAt: { lt: range.to }, endsAt: { gt: range.from } },
       }),
@@ -80,7 +82,11 @@ export class AvailabilityService {
       minLeadMinutes: barber.business.minLeadMinutes,
       bookingHorizonDays: barber.business.bookingHorizonDays,
       now: opts.now ?? new Date(),
-      workingHours: hours.map((h) => ({ weekday: h.weekday, startMin: h.startMin, endMin: h.endMin })),
+      // Recurring breaks (namaz, lunch) are cut out of the weekly hours, so no slot can touch them.
+      workingHours: applyBreaks(
+        hours.map((h) => ({ weekday: h.weekday, startMin: h.startMin, endMin: h.endMin })),
+        breaks.map((b) => ({ weekdays: b.weekdays, startMin: b.startMin, endMin: b.endMin })),
+      ),
       busy: [
         ...appointments.map((a) => ({ start: a.startsAt, end: a.blockedUntil })),
         ...exceptions.map((e) => ({ start: e.startsAt, end: e.endsAt })),

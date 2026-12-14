@@ -33,7 +33,7 @@ export default function ShopPage() {
   return (
     <>
       <SiteHeader overlay />
-      <PhotoHero src={b.coverUrl || '/images/hero-interior.jpg'} className="min-h-[52svh] sm:min-h-[56svh]">
+      <PhotoHero src={b.coverUrl} className={b.coverUrl ? 'min-h-[52svh] sm:min-h-[56svh]' : 'pt-10'}>
         <div className="bf-enter mx-auto w-full max-w-2xl px-4 pb-6">
           <h1 className="bf-display text-[38px] sm:text-[56px]" data-testid="shop-name">{b.name}</h1>
           {b.description && <p className="mt-2 max-w-lg text-[15px] text-fg-muted">{b.description}</p>}

@@ -2,78 +2,78 @@
 @source "../../../packages/ui/src";
 
 /*
- * BARBERFLOW design system — "Espresso / Leather".
- * Dark espresso is the brand default for every surface (client booking, cabinets, admin).
- * Palette: #1A120E background · #3A2418 surfaces/cards · #6B4A2E secondary/selected ·
- * #A88462 accent · #D5C4AE light buttons · #4A4A46 neutral · #F4EBDF text.
- * Derived tones were picked for WCAG AA contrast (see docs/DESIGN.md). No gradients-as-decoration,
- * no neon: status colours are warm and always paired with a text label.
+ * BARBERFLOW design system — "Мастерская" (A+B): a working tool with a barbershop accent.
+ * Light by default: black ink on warm-neutral paper, white cards, one signal red (#C8102E) used only
+ * for "now / the main action" (the client in the chair, the booking button). Free time is a black
+ * dashed outline, never red. Headings use a condensed sign-board face (Oswald), times and prices a
+ * tabular mono (IBM Plex Mono), body text IBM Plex Sans. Corners are nearly square.
+ * Contrast pairs were checked for WCAG AA (see docs/DESIGN.md).
  */
 :root,
-:root[data-theme='dark'] {
-  --bg: #1a120e;
-  --surface: #3a2418;
-  --surface-2: #2a1b13;
-  --surface-3: #4d3222;
-  --selected: #6b4a2e;
-  --border: #4a3122;
-  --border-strong: #6b4a2e;
-  --fg: #f4ebdf;
-  --fg-muted: #bfae97;
-  --fg-subtle: #a6927d;
-  --primary: #d5c4ae;
-  --primary-fg: #1a120e;
-  --accent: #a88462;
-  --accent-fg: #1a120e;
-  --ring: #a88462;
-  --neutral: #4a4a46;
-  --success: #a7bd8e;
-  --warning: #e0b26a;
-  --warning-fg: #e0b26a;
-  --danger: #e08a72;
-  --info: #9db4cf;
-  --hatch: #33231a;
-  --overlay: rgb(10 6 4 / 0.72);
+:root[data-theme='light'] {
+  --bg: #f3f3f0;
+  --surface: #ffffff;
+  --surface-2: #fafaf8;
+  --surface-3: #e8e8e4;
+  --selected: #e8e8e4;
+  --border: #d6d6d2;
+  --border-strong: #111111;
+  --fg: #111111;
+  --fg-muted: #4a4a4d;
+  --fg-subtle: #5c5c5f;
+  --primary: #111111;
+  --primary-fg: #ffffff;
+  --accent: #c8102e;
+  --accent-fg: #ffffff;
+  --ring: #111111;
+  --neutral: #4a4a4d;
+  --success: #1e7a3c;
+  --warning: #8a5300;
+  --warning-fg: #8a5300;
+  --danger: #b00e28;
+  --info: #1f4e8c;
+  --hatch: #e3e3de;
+  --overlay: rgb(17 17 17 / 0.5);
   /* Calendar statuses: background tint + solid bar + label (never colour alone). */
-  --st-confirmed: #d5c4ae;
-  --st-completed: #a7bd8e;
-  --st-noshow: #e08a72;
-  --st-cancelled: #8e8d88;
-  --st-block: #e0b26a;
-  color-scheme: dark;
+  --st-confirmed: #111111;
+  --st-completed: #1e7a3c;
+  --st-noshow: #b00e28;
+  --st-cancelled: #77777a;
+  --st-block: #5c5c5f;
+  color-scheme: light;
 }
 
-/* Optional warm light variant ("Leather Day") for staff in bright rooms. Same hues, inverted. */
-:root[data-theme='light'] {
-  --bg: #f4ebdf;
-  --surface: #fbf6ef;
-  --surface-2: #ece1d2;
-  --surface-3: #e0d1bd;
-  --selected: #d5c4ae;
-  --border: #dbc9b3;
-  --border-strong: #b89d80;
-  --fg: #1a120e;
-  --fg-muted: #5c4636;
-  --fg-subtle: #75604f;
-  --primary: #3a2418;
-  --primary-fg: #f4ebdf;
-  --accent: #6b4a2e;
-  --accent-fg: #f4ebdf;
-  --ring: #6b4a2e;
-  --neutral: #4a4a46;
-  --success: #4d6a37;
-  --warning: #a8701a;
-  --warning-fg: #835610;
-  --danger: #a5412c;
-  --info: #3d5e85;
-  --hatch: #e6d9c7;
-  --overlay: rgb(26 18 14 / 0.45);
-  --st-confirmed: #6b4a2e;
-  --st-completed: #4d6a37;
-  --st-noshow: #a5412c;
-  --st-cancelled: #75736d;
-  --st-block: #a8701a;
-  color-scheme: light;
+/* Optional dark variant for evening shifts. Same roles, inverted ink. */
+:root[data-theme='dark'] {
+  --bg: #111111;
+  --surface: #1c1c1c;
+  --surface-2: #181818;
+  --surface-3: #2a2a2a;
+  --selected: #2f2f2f;
+  --border: #333333;
+  --border-strong: #f3f3f0;
+  --fg: #f3f3f0;
+  --fg-muted: #b8b8b4;
+  --fg-subtle: #a3a39f;
+  --primary: #f3f3f0;
+  --primary-fg: #111111;
+  --accent: #d11a30;
+  --accent-fg: #ffffff;
+  --ring: #f3f3f0;
+  --neutral: #b8b8b4;
+  --success: #6fcf8a;
+  --warning: #e0b26a;
+  --warning-fg: #e0b26a;
+  --danger: #ff7a85;
+  --info: #8fb4e8;
+  --hatch: #262626;
+  --overlay: rgb(0 0 0 / 0.7);
+  --st-confirmed: #f3f3f0;
+  --st-completed: #6fcf8a;
+  --st-noshow: #ff7a85;
+  --st-cancelled: #8e8e8a;
+  --st-block: #a3a39f;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -103,7 +103,15 @@
   --color-st-noshow: var(--st-noshow);
   --color-st-cancelled: var(--st-cancelled);
   --color-st-block: var(--st-block);
-  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-sans: var(--font-plex-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-oswald), 'Arial Narrow', sans-serif;
+  /* Nearly square corners everywhere (sign-board feel); pills stay for switches and avatars only. */
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
 }
 
 @layer base {
@@ -154,12 +162,27 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* Expressive display type for hero moments (the mockup's "Твой барбер. Твоё время."). */
-.bf-display { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
-.bf-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-subtle); }
+/* Sign-board headings: condensed, upper case. */
+.bf-display { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.02; }
+.bf-eyebrow { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); }
+/* Times and prices: tabular mono so columns line up. */
+.bf-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-/* Photo heroes: a functional scrim (not decoration) keeps text readable over any photo. */
-.bf-scrim { background: linear-gradient(180deg, rgb(26 18 14 / 0.15) 0%, rgb(26 18 14 / 0.55) 55%, var(--bg) 100%); }
+/* Barber-pole stripe: the one decorative element, a thin band at the top of key screens. */
+.bf-pole {
+  height: 8px;
+  background: repeating-linear-gradient(-45deg, #c8102e 0 10px, #ffffff 10px 20px, #111111 20px 30px, #ffffff 30px 40px);
+}
+
+/* Price board: dotted leader between a service and its price. */
+.bf-leader { flex: 1; min-width: 12px; border-bottom: 2px dotted var(--fg); margin: 0 8px 6px; }
+
+/* Readability scrim for an owner's cover photo under dark text. */
+.bf-scrim { background: linear-gradient(180deg, rgb(243 243 240 / 0.35) 0%, rgb(243 243 240 / 0.8) 55%, var(--bg) 100%); }
+:root[data-theme='dark'] .bf-scrim { background: linear-gradient(180deg, rgb(17 17 17 / 0.3) 0%, rgb(17 17 17 / 0.75) 55%, var(--bg) 100%); }
+
+/* Ticket: dashed frame like a paper talon. */
+.bf-ticket { border: 2px dashed var(--border-strong); background: var(--surface); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

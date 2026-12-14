@@ -11,7 +11,7 @@ export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn('size-5 animate-spin text-fg-subtle', className)} aria-hidden />;
 }
 
-const badgeVariants = cva('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap', {
+const badgeVariants = cva('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap', {
   variants: {
     tone: {
       neutral: 'bg-neutral/45 text-fg-muted',

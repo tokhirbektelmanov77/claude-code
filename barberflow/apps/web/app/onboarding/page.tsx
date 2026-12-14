@@ -16,17 +16,20 @@ import { useMe } from '@/lib/auth';
 import { errorKey } from '@/lib/errors';
 import { useFormat } from '@/lib/format';
 import type { BarberRow, BusinessDetail, ServiceRow } from '@/lib/workspace';
+import { TEAM_MODE } from '@/lib/mode';
 
-const TOTAL = 7;
 
 function Progress({ step }: { step: number }) {
   const { t } = useI18n();
-  const labels = [t('onboarding.s1'), t('onboarding.s2'), t('onboarding.s3'), t('onboarding.s4'), t('onboarding.s5'), t('onboarding.s6'), t('onboarding.s7')];
+  const all = [t('onboarding.s1'), t('onboarding.s2'), t('onboarding.s3'), t('onboarding.s4'), t('onboarding.s5'), t('onboarding.s6'), t('onboarding.s7')];
+  // Solo: the barber profile (step 4) is created automatically, so it is not shown as a step.
+  const labels = TEAM_MODE ? all : all.filter((_, i) => i !== 3);
+  const shown = TEAM_MODE || step < 4 ? step : step - 1;
   return (
     <div className="mb-6">
-      <p className="mb-2 text-[13px] text-fg-muted" data-testid="onboarding-progress">{t('onboarding.progress', { n: step, total: TOTAL })} · {labels[step - 1]}</p>
+      <p className="mb-2 text-[13px] text-fg-muted" data-testid="onboarding-progress">{t('onboarding.progress', { n: shown, total: labels.length })} · {labels[shown - 1]}</p>
       <div className="flex gap-1.5" aria-hidden>
-        {labels.map((l, i) => <div key={l} className={cn('h-1.5 flex-1 rounded-full transition-colors duration-300', i < step ? 'bg-primary' : 'bg-surface-3')} />)}
+        {labels.map((l, i) => <div key={l} className={cn('h-1.5 flex-1 transition-colors duration-300', i < shown ? 'bg-accent' : 'bg-surface-3')} />)}
       </div>
     </div>
   );
@@ -34,8 +37,8 @@ function Progress({ step }: { step: number }) {
 
 function StepCard({ title, text, children }: { title: string; text?: string; children: React.ReactNode }) {
   return (
-    <Card className="bf-enter p-5 sm:p-7">
-      <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
+    <Card className="bf-enter border-2 border-border-strong p-5 sm:p-7">
+      <h1 className="bf-display text-[30px]">{title}</h1>
       {text && <p className="mb-5 mt-1 text-[14.5px] text-fg-muted">{text}</p>}
       {children}
     </Card>
@@ -65,17 +68,17 @@ export default function OnboardingPage() {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-xl px-4 pb-16 pt-8">
-        <p className="mb-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-fg-subtle">{t('onboarding.title')}</p>
+        <p className="bf-eyebrow mb-1">{t('onboarding.title')}</p>
         {me.isLoading || (bid && business.isLoading) ? <Skeleton className="h-80" /> : (
           <>
             <Progress step={step} />
             {step === 1 && (
-              <StepCard title={t('onboarding.s1')} text={t('onboarding.s1Text')}>
+              <StepCard title={t('onboarding.s1')} text={TEAM_MODE ? t('onboarding.s1Text') : t('onboarding.s1SoloText')}>
                 <StaffAuth initialMode="register" onSuccess={() => undefined} />
               </StepCard>
             )}
-            {step === 2 && <NameStep onCreated={(id) => { setBusinessId(id); qc.invalidateQueries({ queryKey: ['me'] }); }} />}
-            {step === 3 && business.data && <AddressStep b={business.data} onNext={() => advance(4)} />}
+            {step === 2 && <NameStep me={me.data!} onCreated={(id) => { setBusinessId(id); qc.invalidateQueries({ queryKey: ['me'] }); }} />}
+            {step === 3 && business.data && <AddressStep b={business.data} onNext={() => advance(TEAM_MODE ? 4 : 5)} />}
             {step === 4 && business.data && <BarberStep b={business.data} me={me.data!} onNext={() => advance(5)} />}
             {step === 5 && business.data && <ServicesStep b={business.data} onNext={() => advance(6)} />}
             {step === 6 && business.data && <HoursStep b={business.data} onNext={() => advance(7)} />}
@@ -87,9 +90,9 @@ export default function OnboardingPage() {
   );
 }
 
-function NameStep({ onCreated }: { onCreated: (id: string) => void }) {
+function NameStep({ me, onCreated }: { me: MeDto; onCreated: (id: string) => void }) {
   const { t } = useI18n();
-  const [name, setName] = React.useState('');
+  const [name, setName] = React.useState(TEAM_MODE ? '' : (me.name ?? ''));
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   async function submit(e: React.FormEvent) {
@@ -97,14 +100,19 @@ function NameStep({ onCreated }: { onCreated: (id: string) => void }) {
     setBusy(true);
     try {
       const b = await api<{ id: string }>('/businesses', { body: { name: name.trim() } });
+      if (!TEAM_MODE) {
+        // Solo: the page is the barber. Create their profile and link it to this account right away.
+        const barber = await api<{ id: string }>(`/businesses/${b.id}/barbers`, { body: { name: name.trim() } });
+        await api(`/businesses/${b.id}/barbers/${barber.id}/link-me`, { body: {} });
+      }
       onCreated(b.id);
     } catch (err) { setError(t(errorKey(err))); setBusy(false); }
   }
   return (
-    <StepCard title={t('onboarding.s2Title')} text={t('onboarding.s2Text')}>
+    <StepCard title={TEAM_MODE ? t('onboarding.s2Title') : t('onboarding.s2SoloTitle')} text={TEAM_MODE ? t('onboarding.s2Text') : t('onboarding.s2SoloText')}>
       <form onSubmit={submit} className="flex flex-col gap-4">
         {error && <Alert tone="danger">{error}</Alert>}
-        <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t('onboarding.s2Placeholder')} maxLength={80} data-testid="ob-name" />
+        <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={TEAM_MODE ? t('onboarding.s2Placeholder') : t('onboarding.s2SoloPlaceholder')} maxLength={80} data-testid="ob-name" />
         <Button type="submit" size="lg" block loading={busy} disabled={!name.trim()} data-testid="ob-next">{t('common.continue')}</Button>
       </form>
     </StepCard>

@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { localTimeToUtc } from '@barberflow/shared';
 import { freshPhone, login, PHONES, STAFF_DAY, STAFF_DAY_RU } from './helpers';
 
 test.describe('barber & owner cabinets (desktop)', () => {
   test('owner dashboard shows real numbers and the price-value disclaimer', async ({ page }) => {
+    // Solo mode lands on «Сегодня»; the team dashboard is still reachable directly.
     await login(page, PHONES.owner, '/app');
-    await page.waitForURL('**/app/dashboard');
+    await page.waitForURL('**/app/today');
+    await page.goto('/app/dashboard');
     await expect(page.getByTestId('dashboard-stats')).toBeVisible();
     await expect(page.getByText('Это не выручка')).toBeVisible();
   });
@@ -14,7 +17,7 @@ test.describe('barber & owner cabinets (desktop)', () => {
     await page.goto('/app/calendar');
     await page.getByRole('button', { name: 'Новая запись' }).first().click();
     await page.getByTestId('manual-date').fill(STAFF_DAY);
-    await page.getByTestId('slot-12:00').click();
+    await page.getByTestId('slot-11:00').click();
     await page.getByRole('tab', { name: 'Новый клиент' }).click();
     await page.getByTestId('manual-name').fill('Гость E2E');
     await page.getByTestId('manual-save').click();
@@ -29,7 +32,7 @@ test.describe('barber & owner cabinets (desktop)', () => {
     await expect(page.getByTestId('appointment-sheet')).toContainText('Вручную');
 
     await page.getByTestId('staff-reschedule').click();
-    await page.getByTestId('slot-14:00').click(); // 13:00–14:00 is Aziz's lunch break
+    await page.getByTestId('slot-14:00').click(); // 12:20–12:40 namaz and 13:00–14:00 lunch are Aziz's recurring breaks
     await page.getByTestId('reschedule-submit').click();
     // After moving, the appointment card re-opens with the updated time and history.
     await expect(page.getByTestId('appointment-sheet')).toContainText('Перенесена');
@@ -111,4 +114,30 @@ test.describe('barber & owner cabinets (desktop)', () => {
     await page.getByTestId('save-hours').click();
     await expect(page.getByTestId('save-hours')).toHaveText('Сохранено');
   });
+});
+
+test('barber closes an hour from «Сегодня»; clients no longer see that time', async ({ page }) => {
+  await login(page, PHONES.aziz, '/app');
+  await page.waitForURL('**/app/today');
+  // Recurring namaz and lunch breaks from the seed are shown on the timeline.
+  await expect(page.getByTestId('break-row').first()).toBeVisible();
+
+  const { barberId } = await (await page.request.get('/api/public/barbers/aziz')).json();
+  const shop = await (await page.request.get('/api/public/businesses/barberflow-demo')).json();
+  const serviceId = shop.services[0].id as string;
+  const at1700 = localTimeToUtc(STAFF_DAY, 17 * 60, 'Asia/Tashkent').toISOString();
+  const slots = async () =>
+    ((await (await page.request.get(`/api/public/barbers/${barberId}/slots?serviceId=${serviceId}&date=${STAFF_DAY}`)).json()).slots as { start: string }[]);
+  const has1700 = (list: { start: string }[]) => list.some((s) => s.start === at1700);
+  expect(has1700(await slots())).toBe(true);
+
+  await page.getByTestId('close-time').click();
+  await page.getByTestId('block-reason-PERSONAL').click();
+  await page.locator('input[type="date"]').fill(STAFF_DAY);
+  await page.getByTestId('block-from').selectOption('17:00');
+  await page.getByTestId('block-to').selectOption('18:00');
+  await page.getByTestId('block-submit').click();
+  await expect(page.getByTestId('block-submit')).toBeHidden();
+
+  expect(has1700(await slots())).toBe(false);
 });

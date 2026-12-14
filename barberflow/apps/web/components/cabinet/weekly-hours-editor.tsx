@@ -71,15 +71,15 @@ export function WeeklyHoursEditor({ value, onChange }: { value: WeekEdit; onChan
     onChange(next);
   };
   return (
-    <div className="divide-y divide-border rounded-2xl border border-border bg-surface">
+    <div className="divide-y divide-border rounded-md border-2 border-border-strong bg-surface">
       {[1, 2, 3, 4, 5, 6, 7].map((d) => {
         const day = value[d];
         const invalid = day.works && !dayValid(day);
         return (
-          <div key={d} className="flex flex-col gap-2.5 px-4 py-3">
+          <div key={d} className="flex flex-col gap-2 px-3 py-2.5">
             <div className="flex items-center gap-3">
               <Switch checked={day.works} onCheckedChange={(c) => set(d, { works: c })} aria-label={f.weekdayLong(d)} />
-              <span className={cn('w-28 text-[14.5px] font-medium', !day.works && 'text-fg-subtle')}>{f.weekdayLong(d)}</span>
+              <span className={cn('w-28 font-display text-[15px] uppercase tracking-wide', !day.works && 'text-fg-subtle')}>{f.weekdayLong(d)}</span>
               {day.works ? (
                 <div className="flex flex-1 flex-wrap items-center gap-1.5">
                   <TimeSelect value={day.start} onChange={(v) => set(d, { start: v })} className="h-9 text-[14px]" aria-label={t('common.from')} />
@@ -98,9 +98,7 @@ export function WeeklyHoursEditor({ value, onChange }: { value: WeekEdit; onChan
                     <TimeSelect value={day.lunch.end} onChange={(v) => set(d, { lunch: { ...day.lunch!, end: v } })} className="h-8 text-[13.5px]" aria-label={t('schedule.lunch')} />
                     <Button variant="ghost" size="icon-sm" onClick={() => set(d, { lunch: null })} aria-label={t('schedule.removeLunch')}><X /></Button>
                   </>
-                ) : (
-                  <Button variant="ghost" size="sm" className="h-8 px-2 text-fg-muted" onClick={() => set(d, { lunch: { start: '13:00', end: '14:00' } })}><Coffee />{t('schedule.addLunch')}</Button>
-                )}
+                ) : null}
                 <Button variant="ghost" size="sm" className="h-8 px-2 text-fg-muted" onClick={() => copyToAll(d)}>{t('schedule.copyToAll')}</Button>
                 {invalid && <span className="text-[13px] text-danger">{t('schedule.invalidRange')}</span>}
               </div>

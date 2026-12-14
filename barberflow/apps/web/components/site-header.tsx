@@ -11,7 +11,8 @@ export function SiteHeader({ className, minimal, overlay }: { className?: string
   const { t } = useI18n();
   const { data: me } = useMe();
   return (
-    <header className={cn(overlay ? 'absolute inset-x-0 top-0 z-30' : 'sticky top-0 z-30 border-b border-border/60 bg-bg/88 backdrop-blur-md', className)}>
+    <header className={cn(overlay ? 'absolute inset-x-0 top-0 z-30' : 'sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-md', className)}>
+      <div className="bf-pole" aria-hidden />
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto rounded-lg" aria-label="BARBERFLOW">
           <Logo />
@@ -33,7 +34,7 @@ export function SiteHeader({ className, minimal, overlay }: { className?: string
                 <Link href={me.memberships.length ? '/app' : '/account'}><LayoutGrid /></Link>
               </Button>
             ) : (
-              <Button asChild variant="outline" size="sm" className="ml-1 rounded-full bg-bg/30 px-2.5 backdrop-blur-sm min-[400px]:px-3">
+              <Button asChild variant="outline" size="sm" className="ml-1 px-2.5 font-display uppercase tracking-[0.06em] min-[400px]:px-3">
                 <Link href="/login" data-testid="nav-staff-login" aria-label={t('nav.forBarbers')} title={t('nav.forBarbers')}>
                   <Scissors className="min-[400px]:hidden" /><span className="hidden min-[400px]:inline">{t('nav.forBarbers')}</span>
                 </Link>

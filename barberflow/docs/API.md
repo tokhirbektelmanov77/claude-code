@@ -67,8 +67,9 @@ REST, JSON. Полная машинная спецификация: `GET /docs/o
 | GET | `/businesses/:businessId/customers/:customerId/export` | Экспорт данных клиента (OWNER/MANAGER) |
 | DELETE | `/businesses/:businessId/customers/:customerId` | Обезличивание (OWNER/MANAGER) |
 | GET / PUT | `/businesses/:businessId/barbers/:barberId/working-hours` | `{intervals:[{weekday,startMin,endMin}]}` |
-| GET / POST / DELETE | `/businesses/:businessId/barbers/:barberId/exceptions[/:id]` | Выходной/отпуск/блок; ответ содержит `affectedAppointments` |
-| GET | `/businesses/:businessId/calendar?from=&to=&barberId=` | Записи, исключения, рабочие часы (≤45 дней) |
+| GET / POST / DELETE | `/businesses/:businessId/barbers/:barberId/exceptions[/:id]` | Разовое закрытие (выходной/отпуск/блок, `reason?`); ответ содержит `affectedAppointments` |
+| GET / POST / PUT / DELETE | `/businesses/:businessId/barbers/:barberId/breaks[/:id]` | Повторяющиеся перерывы `{weekdays, startMin, endMin, reason, note?}` (до 30 на барбера). POST/PUT возвращают `affectedAppointments` — будущие подтверждённые записи, попавшие в перерыв; они **не отменяются** автоматически. Слот, задевающий перерыв, при записи даёт 422 |
+| GET | `/businesses/:businessId/calendar?from=&to=&barberId=` | Записи, исключения, рабочие часы и перерывы (`breaks`) (≤45 дней) |
 | GET | `/businesses/:businessId/barbers/:barberId/slots?serviceId=&date=&excludeAppointmentId=` | Слоты для персонала (без lead time и горизонта) |
 | POST | `/businesses/:businessId/appointments` | Ручная запись: `customerId` или `customer{name, phone?}` |
 | GET | `/businesses/:businessId/appointments/:id` | Запись + журнал событий + число визитов клиента |

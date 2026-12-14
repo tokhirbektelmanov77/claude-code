@@ -37,7 +37,7 @@ export function Sheet({
           <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border-strong sm:hidden" aria-hidden />
           <div className="flex items-start justify-between gap-4 px-5 pb-2 pt-4 sm:px-6 sm:pt-6">
             <div className="min-w-0">
-              <DialogPrimitive.Title className="text-[19px] font-bold tracking-[-0.02em]">{title}</DialogPrimitive.Title>
+              <DialogPrimitive.Title className="font-display text-[22px] font-bold uppercase tracking-[0.02em]">{title}</DialogPrimitive.Title>
               {description ? (
                 <DialogPrimitive.Description className="mt-1 text-[14px] text-fg-muted">{description}</DialogPrimitive.Description>
               ) : (

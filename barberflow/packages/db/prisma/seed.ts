@@ -12,7 +12,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { PrismaClient, AppointmentStatus, Prisma } from '@prisma/client';
 import { hashPassword } from '../src/password';
 import { DateTime } from 'luxon';
-import { computeDaySlots, demoDay, formatDateLong, localTimeToUtc } from '@barberflow/shared';
+import { applyBreaks, computeDaySlots, demoDay, formatDateLong, localTimeToUtc } from '@barberflow/shared';
 
 const prisma = new PrismaClient();
 const TZ = 'Asia/Tashkent';
@@ -137,12 +137,16 @@ async function main() {
     },
   });
 
-  // Aziz: every day 10:00–20:00 with lunch 13:00–14:00 (so the "Today" screen has data any day).
+  // Aziz: every day 10:00–20:00 (so the "Today" screen has data any day) with recurring breaks:
+  // namaz 12:20–12:40 and lunch 13:00–14:00. Demo times only — the barber sets real ones himself.
   await prisma.workingHours.createMany({
-    data: [1, 2, 3, 4, 5, 6, 7].flatMap((weekday) => [
-      { barberId: aziz.id, weekday, startMin: hm(10), endMin: hm(13) },
-      { barberId: aziz.id, weekday, startMin: hm(14), endMin: hm(20) },
-    ]),
+    data: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ barberId: aziz.id, weekday, startMin: hm(10), endMin: hm(20) })),
+  });
+  await prisma.scheduleBreak.createMany({
+    data: [
+      { barberId: aziz.id, weekdays: [1, 2, 3, 4, 5, 6, 7], startMin: hm(12, 20), endMin: hm(12, 40), reason: 'NAMAZ' },
+      { barberId: aziz.id, weekdays: [1, 2, 3, 4, 5, 6, 7], startMin: hm(13), endMin: hm(14), reason: 'LUNCH' },
+    ],
   });
   await prisma.workingHours.createMany({
     data: [2, 3, 4, 5, 6, 7].map((weekday) => ({ barberId: timur.id, weekday, startMin: hm(11), endMin: hm(21) })),
@@ -273,10 +277,11 @@ async function main() {
 
   // ---- Verify the demo scenario is bookable ----
   const azizHours = await prisma.workingHours.findMany({ where: { barberId: aziz.id } });
+  const azizBreaks = await prisma.scheduleBreak.findMany({ where: { barberId: aziz.id } });
   const busy = await prisma.appointment.findMany({ where: { barberId: aziz.id, status: { in: ['CONFIRMED', 'COMPLETED'] } } });
   const slots = computeDaySlots(DEMO_DAY, { durationMin: 45, bufferAfterMin: 0 }, {
     timezone: TZ, slotStepMinutes: 15, minLeadMinutes: 60, bookingHorizonDays: 30, now: new Date(),
-    workingHours: azizHours.map((h) => ({ weekday: h.weekday, startMin: h.startMin, endMin: h.endMin })),
+    workingHours: applyBreaks(azizHours.map((h) => ({ weekday: h.weekday, startMin: h.startMin, endMin: h.endMin })), azizBreaks),
     busy: busy.map((b) => ({ start: b.startsAt, end: b.blockedUntil })),
   });
   const target = localTimeToUtc(DEMO_DAY, hm(16), TZ).getTime();
