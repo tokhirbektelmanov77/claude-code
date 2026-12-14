@@ -70,6 +70,7 @@ export function WeeklyHoursEditor({ value, onChange }: { value: WeekEdit; onChan
     for (let i = 1; i <= 7; i++) if (next[i].works) next[i] = { ...src, lunch: src.lunch ? { ...src.lunch } : null };
     onChange(next);
   };
+  const firstWorking = [1, 2, 3, 4, 5, 6, 7].find((d) => value[d].works);
   return (
     <div className="divide-y divide-border rounded-md border-2 border-border-strong bg-surface">
       {[1, 2, 3, 4, 5, 6, 7].map((d) => {
@@ -79,16 +80,16 @@ export function WeeklyHoursEditor({ value, onChange }: { value: WeekEdit; onChan
           <div key={d} className="flex flex-col gap-2 px-3 py-2.5">
             <div className="flex items-center gap-3">
               <Switch checked={day.works} onCheckedChange={(c) => set(d, { works: c })} aria-label={f.weekdayLong(d)} />
-              <span className={cn('w-28 font-display text-[15px] uppercase tracking-wide', !day.works && 'text-fg-subtle')}>{f.weekdayLong(d)}</span>
+              <span className={cn('w-10 shrink-0 font-display text-[16px] uppercase tracking-wide sm:w-28', !day.works && 'text-fg-subtle')}><span className="sm:hidden">{f.weekdayShort(d)}</span><span className="hidden sm:inline">{f.weekdayLong(d)}</span></span>
               {day.works ? (
-                <div className="flex flex-1 flex-wrap items-center gap-1.5">
-                  <TimeSelect value={day.start} onChange={(v) => set(d, { start: v })} className="h-9 text-[14px]" aria-label={t('common.from')} />
+                <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
+                  <TimeSelect value={day.start} onChange={(v) => set(d, { start: v })} className="bf-num h-9 w-[100px] text-[15px]" aria-label={t('common.from')} />
                   <span className="text-fg-subtle">–</span>
-                  <TimeSelect value={day.end} onChange={(v) => set(d, { end: v })} className="h-9 text-[14px]" aria-label={t('common.to')} />
+                  <TimeSelect value={day.end} onChange={(v) => set(d, { end: v })} className="bf-num h-9 w-[100px] text-[15px]" aria-label={t('common.to')} />
                 </div>
               ) : <span className="text-[14px] text-fg-subtle">{t('schedule.off')}</span>}
             </div>
-            {day.works && (
+            {day.works && (day.lunch || invalid || d === firstWorking) && (
               <div className="flex flex-wrap items-center gap-2 pl-[52px]">
                 {day.lunch ? (
                   <>
@@ -99,7 +100,7 @@ export function WeeklyHoursEditor({ value, onChange }: { value: WeekEdit; onChan
                     <Button variant="ghost" size="icon-sm" onClick={() => set(d, { lunch: null })} aria-label={t('schedule.removeLunch')}><X /></Button>
                   </>
                 ) : null}
-                <Button variant="ghost" size="sm" className="h-8 px-2 text-fg-muted" onClick={() => copyToAll(d)}>{t('schedule.copyToAll')}</Button>
+                {d === firstWorking && <Button variant="ghost" size="sm" className="h-8 px-2 text-fg-muted" onClick={() => copyToAll(d)}>{t('schedule.copyToAll')}</Button>}
                 {invalid && <span className="text-[13px] text-danger">{t('schedule.invalidRange')}</span>}
               </div>
             )}
